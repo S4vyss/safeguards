@@ -1,5 +1,7 @@
 # stageguard
 
+A small, standalone extract of the budget and checkpoint layer behind [Koheria](https://koheria.com), a pipeline that audits construction design documents. Koheria's AI pipeline is private and is not part of this repository.
+
 Zero-dependency Python primitives for running expensive, multi-stage LLM/API batch pipelines safely without standing up external orchestration infrastructure:
 
 1. **Pessimistic SQLite budget caps (`BudgetLedger`)** — reserves estimated spend inside `BEGIN IMMEDIATE` WAL transactions *before* concurrent calls and retries, and retains reservations fail-closed when provider usage metadata is missing (e.g. timeouts).
