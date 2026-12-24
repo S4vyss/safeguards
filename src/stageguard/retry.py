@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import random
 import time
+import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Generic, TypeVar
@@ -45,6 +46,10 @@ def execute_with_budget(
     - Any other exception -> ``RETAINED`` (provider may have billed the attempt); if
       retryable and attempts remain, backs off with full jitter and reserves fresh
       budget for the next attempt.
+
+    ``call_id`` labels the call in the ledger; it does not deduplicate calls. Every
+    execution reserves fresh budget, so repeating a ``call_id`` (for example when a stage
+    restarts after a crash) calls the provider again and counts the spend again.
     """
     if max_attempts < 1:
         raise ValueError("max_attempts must be at least 1")
@@ -53,8 +58,12 @@ def execute_with_budget(
 
     rand = rng if rng is not None else random.Random()
 
+    # Unique per execution: reusing a key would return an earlier, possibly settled
+    # reservation and let ``fn`` spend money without a budget check.
+    execution_id = uuid.uuid4().hex
+
     for attempt in range(1, max_attempts + 1):
-        idempotency_key = f"{call_id}:attempt:{attempt}"
+        idempotency_key = f"{call_id}:{execution_id}:attempt:{attempt}"
         reservation = ledger.reserve(
             run_id=run_id,
             idempotency_key=idempotency_key,
