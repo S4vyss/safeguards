@@ -12,6 +12,7 @@ from stageguard.exceptions import (
     InvalidKeyError,
     InvalidStateTransitionError,
     ObjectNotFoundError,
+    PreSendError,
     ReservationNotFoundError,
     RunnerError,
     SourceChangedError,
@@ -19,6 +20,7 @@ from stageguard.exceptions import (
     StageVersionMismatchError,
     StorageError,
 )
+from stageguard.retry import CallOutcome, execute_with_budget
 from stageguard.runner import (
     ExecutionPlan,
     InputFileHash,
@@ -27,7 +29,13 @@ from stageguard.runner import (
     StageRunner,
     compute_input_manifest,
 )
-from stageguard.storage import CheckpointStore, GCSStore, LocalStore, StoredObject, validate_key
+from stageguard.storage import (
+    CheckpointStore,
+    GCSStore,
+    LocalStore,
+    StoredObject,
+    validate_key,
+)
 
 __all__ = [
     "BudgetAlreadyExistsError",
@@ -36,6 +44,7 @@ __all__ = [
     "BudgetLedger",
     "BudgetNotFoundError",
     "BudgetSnapshot",
+    "CallOutcome",
     "CheckpointStore",
     "ConcurrentWriteError",
     "CorruptedCheckpointError",
@@ -47,6 +56,7 @@ __all__ = [
     "InvalidStateTransitionError",
     "LocalStore",
     "ObjectNotFoundError",
+    "PreSendError",
     "Reservation",
     "ReservationNotFoundError",
     "ReservationStatus",
@@ -60,5 +70,6 @@ __all__ = [
     "StorageError",
     "StoredObject",
     "compute_input_manifest",
+    "execute_with_budget",
     "validate_key",
 ]
